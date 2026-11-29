@@ -1848,7 +1848,11 @@ export type Database = {
       thirteenth_salary_payments: {
         Row: {
           id: string
-          employee_id: string
+          employee_id: string | null
+          recipient_kind: string
+          recipient_name: string | null
+          payer_cnpj: string
+          expense_cnpj: string
           reference_year: number
           installment: number
           net_amount: number
@@ -1863,7 +1867,11 @@ export type Database = {
         }
         Insert: {
           id?: string
-          employee_id: string
+          employee_id?: string | null
+          recipient_kind?: string
+          recipient_name?: string | null
+          payer_cnpj?: string
+          expense_cnpj?: string
           reference_year: number
           installment: number
           net_amount: number
@@ -1878,7 +1886,11 @@ export type Database = {
         }
         Update: {
           id?: string
-          employee_id?: string
+          employee_id?: string | null
+          recipient_kind?: string
+          recipient_name?: string | null
+          payer_cnpj?: string
+          expense_cnpj?: string
           reference_year?: number
           installment?: number
           net_amount?: number
