@@ -1845,6 +1845,60 @@ export type Database = {
           },
         ]
       }
+      thirteenth_salary_payments: {
+        Row: {
+          id: string
+          employee_id: string
+          reference_year: number
+          installment: number
+          net_amount: number
+          payment_date: string
+          payment_method: string
+          pix_id: string | null
+          bank_document: string | null
+          receipt_filename: string | null
+          notes: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          employee_id: string
+          reference_year: number
+          installment: number
+          net_amount: number
+          payment_date: string
+          payment_method?: string
+          pix_id?: string | null
+          bank_document?: string | null
+          receipt_filename?: string | null
+          notes?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          employee_id?: string
+          reference_year?: number
+          installment?: number
+          net_amount?: number
+          payment_date?: string
+          payment_method?: string
+          pix_id?: string | null
+          bank_document?: string | null
+          receipt_filename?: string | null
+          notes?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [{
+          foreignKeyName: "thirteenth_salary_payments_employee_id_fkey"
+          columns: ["employee_id"]
+          isOneToOne: false
+          referencedRelation: "employees"
+          referencedColumns: ["id"]
+        }]
+      }
       suppliers: {
         Row: {
           address: string

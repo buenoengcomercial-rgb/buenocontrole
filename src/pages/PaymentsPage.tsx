@@ -9,12 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Plus, Trash2, DollarSign, ArrowUpCircle, MessageSquare, Edit2, CreditCard, KeyRound, ChevronDown, ChevronRight, Pencil, FileText, UtensilsCrossed, CalendarDays } from 'lucide-react';
+import { Plus, Trash2, DollarSign, ArrowUpCircle, MessageSquare, Edit2, CreditCard, KeyRound, ChevronDown, ChevronRight, Pencil, FileText, UtensilsCrossed, CalendarDays, Gift } from 'lucide-react';
 import { toast } from 'sonner';
 import AttachedDocuments from '@/components/AttachedDocuments';
 import { exportRowsToXlsx } from '@/lib/xlsx-export';
 import PartnerPaymentsTab from '@/components/PartnerPaymentsTab';
 import DiaristasPage from '@/pages/DiaristasPage';
+import ThirteenthPaymentsTab from '@/components/ThirteenthPaymentsTab';
 import ReceiptImport from '@/components/ReceiptImport';
 import { format, subMonths } from 'date-fns';
 import { useSearchParams } from 'react-router-dom';
@@ -23,7 +24,7 @@ const PAYMENT_METHODS = ['PIX', 'Transferência', 'Dinheiro', 'Boleto', 'Cheque'
 
 export default function PaymentsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = ['salaries', 'advances', 'meals', 'partners', 'diarists'].includes(searchParams.get('aba') || '') ? searchParams.get('aba')! : 'salaries';
+  const activeTab = ['salaries', 'advances', 'meals', 'partners', 'diarists', 'thirteenth'].includes(searchParams.get('aba') || '') ? searchParams.get('aba')! : 'salaries';
   const { employees, advances, payments, workDays, generateAdvance, addAdvanceManual, updateAdvance, addPayment, updatePayment, deleteAdvance, deletePayment } = useEmployeeData();
   const activeEmployees = useMemo(() => {
     const list = [...employees];
@@ -207,6 +208,7 @@ export default function PaymentsPage() {
           <TabsTrigger value="meals" className="gap-2"><UtensilsCrossed className="w-4 h-4" />Alimentação</TabsTrigger>
           <TabsTrigger value="partners" className="gap-2"><DollarSign className="w-4 h-4" />Sócios</TabsTrigger>
           <TabsTrigger value="diarists" className="gap-2"><CalendarDays className="w-4 h-4" />Diaristas</TabsTrigger>
+          <TabsTrigger value="thirteenth" className="gap-2"><Gift className="w-4 h-4" />13º</TabsTrigger>
         </TabsList>
 
         <TabsContent value="salaries" className="space-y-4">
@@ -380,6 +382,7 @@ export default function PaymentsPage() {
         </TabsContent>
         <TabsContent value="partners"><PartnerPaymentsTab /></TabsContent>
         <TabsContent value="diarists"><DiaristasPage /></TabsContent>
+        <TabsContent value="thirteenth"><ThirteenthPaymentsTab /></TabsContent>
 
         <TabsContent value="advances" className="space-y-4">
           <div className="flex flex-col gap-3">
