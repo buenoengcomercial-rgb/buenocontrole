@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { ensureDailyWorkerWeek20261123 } from '@/lib/dailyWorkerWeek20261123';
+import { ensureDailyWorkerWeek20261130 } from '@/lib/dailyWorkerWeek20261130';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -61,6 +62,8 @@ export default function DiaristasPage() {
     setLoading(true);
     try { await ensureDailyWorkerWeek20261123(); }
     catch (error) { toast.error(`Não foi possível importar a semana de 23/11: ${error instanceof Error ? error.message : 'erro no banco'}`); }
+    try { await ensureDailyWorkerWeek20261130(); }
+    catch (error) { toast.error(`Não foi possível importar a semana de 30/11: ${error instanceof Error ? error.message : 'erro no banco'}`); }
     const result: Settlement[] = [];
     for (let offset = 0; ; offset += 1000) {
       const { data, error } = await supabase.from('daily_worker_settlements').select('*').order('period_start', { ascending: false }).range(offset, offset + 999);
@@ -74,7 +77,7 @@ export default function DiaristasPage() {
 
   useEffect(() => { void reload(); }, [reload]);
 
-  const visible = useMemo(() => rows.filter(row => (!month || row.period_start.slice(0, 7) === month) && (!search || row.worker_name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))), [rows, month, search]);
+  const visible = useMemo(() => rows.filter(row => (!month || (row.period_start.slice(0, 7) <= month && row.period_end.slice(0, 7) >= month)) && (!search || row.worker_name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))), [rows, month, search]);
   const workers = useMemo(() => {
     const groups = new Map<string, Settlement[]>();
     for (const row of visible) {
