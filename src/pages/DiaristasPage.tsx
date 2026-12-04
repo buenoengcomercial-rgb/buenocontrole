@@ -77,7 +77,7 @@ export default function DiaristasPage() {
 
   useEffect(() => { void reload(); }, [reload]);
 
-  const visible = useMemo(() => rows.filter(row => (!month || (row.period_start.slice(0, 7) <= month && row.period_end.slice(0, 7) >= month)) && (!search || row.worker_name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))), [rows, month, search]);
+  const visible = useMemo(() => rows.filter(row => (!month || row.period_end.slice(0, 7) === month) && (!search || row.worker_name.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))), [rows, month, search]);
   const workers = useMemo(() => {
     const groups = new Map<string, Settlement[]>();
     for (const row of visible) {
