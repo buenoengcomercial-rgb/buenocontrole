@@ -25,6 +25,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id: string
@@ -70,6 +71,7 @@ export type Database = {
           storage_migrated_at: string | null
           storage_path: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity_id: string
@@ -111,6 +113,7 @@ export type Database = {
           user_id: string | null
           username: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -145,6 +148,7 @@ export type Database = {
           quantity: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           bid_total?: number
           bid_unit_price?: number
@@ -181,59 +185,39 @@ export type Database = {
         Row: {
           charge_type: string
           created_at: string
-          document_hash: string
-          document_number: string
-          document_url: string
           due_date: string
           id: string
           month: string
           notes: string
           paid: boolean
-          payer_cnpj: string
           payment_date: string | null
-          source: string
-          source_document_id: string | null
           updated_at: string
           value: number
-          verification_status: string
         }
+        ComputedFields: never
         Insert: {
           charge_type?: string
           created_at?: string
-          document_hash?: string
-          document_number?: string
-          document_url?: string
           due_date: string
           id?: string
           month: string
           notes?: string
           paid?: boolean
-          payer_cnpj?: string
           payment_date?: string | null
-          source?: string
-          source_document_id?: string | null
           updated_at?: string
           value?: number
-          verification_status?: string
         }
         Update: {
           charge_type?: string
           created_at?: string
-          document_hash?: string
-          document_number?: string
-          document_url?: string
           due_date?: string
           id?: string
           month?: string
           notes?: string
           paid?: boolean
-          payer_cnpj?: string
           payment_date?: string | null
-          source?: string
-          source_document_id?: string | null
           updated_at?: string
           value?: number
-          verification_status?: string
         }
         Relationships: []
       }
@@ -246,6 +230,7 @@ export type Database = {
           supplier_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -290,6 +275,7 @@ export type Database = {
           quantity: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           base_price?: number
           code?: string
@@ -329,6 +315,7 @@ export type Database = {
           name: string
           rating: number
         }
+        ComputedFields: never
         Insert: {
           comparison_id: string
           created_at?: string
@@ -355,6 +342,55 @@ export type Database = {
           },
         ]
       }
+      daily_worker_settlements: {
+        Row: {
+          carry_advance: number
+          created_at: string
+          id: string
+          labor_amount: number
+          meal_amount: number
+          notes: string
+          payments: NonNullable<Json>
+          period_end: string
+          period_start: string
+          source_key: string | null
+          updated_at: string
+          work_days: NonNullable<Json>
+          worker_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          carry_advance?: number
+          created_at?: string
+          id?: string
+          labor_amount?: number
+          meal_amount?: number
+          notes?: string
+          payments?: NonNullable<Json>
+          period_end: string
+          period_start: string
+          source_key?: string | null
+          updated_at?: string
+          work_days?: NonNullable<Json>
+          worker_name: string
+        }
+        Update: {
+          carry_advance?: number
+          created_at?: string
+          id?: string
+          labor_amount?: number
+          meal_amount?: number
+          notes?: string
+          payments?: NonNullable<Json>
+          period_end?: string
+          period_start?: string
+          source_key?: string | null
+          updated_at?: string
+          work_days?: NonNullable<Json>
+          worker_name?: string
+        }
+        Relationships: []
+      }
       das_expenses: {
         Row: {
           created_at: string
@@ -366,6 +402,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           due_date: string
@@ -407,6 +444,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -439,6 +477,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -467,6 +506,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -494,6 +534,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           created_at?: string
@@ -536,6 +577,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -583,6 +625,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admission_date: string
           cpf?: string
@@ -633,6 +676,7 @@ export type Database = {
           total_value: number
           verification_deadline: string | null
         }
+        ComputedFields: never
         Insert: {
           billing_date?: string
           billing_number: number
@@ -686,6 +730,7 @@ export type Database = {
           total_value: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -727,6 +772,7 @@ export type Database = {
           unit_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           billed?: boolean
           billing_id?: string | null
@@ -784,6 +830,7 @@ export type Database = {
           quantity: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delivery_date: string
@@ -834,6 +881,7 @@ export type Database = {
           unit_value: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           billing_type?: string
           created_at?: string
@@ -900,6 +948,7 @@ export type Database = {
           updated_at: string
           utilizacao: string
         }
+        ComputedFields: never
         Insert: {
           area?: string
           cliente: string
@@ -955,6 +1004,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -990,6 +1040,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -1037,6 +1088,7 @@ export type Database = {
           quantity: number
           unit: string
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -1087,6 +1139,7 @@ export type Database = {
           outsourced_service_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -1129,6 +1182,7 @@ export type Database = {
           service_category: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           cnpj?: string
           company: string
@@ -1171,96 +1225,51 @@ export type Database = {
       }
       partner_payments: {
         Row: {
-          id: string
-          partner_name: string
           cpf: string
+          created_at: string
+          id: string
           month: string
           net_amount: number
+          notes: string
+          partner_name: string
           payment_date: string
           payment_method: string
           replaces_salary_payment_id: string | null
-          notes: string
-          created_at: string
         }
+        ComputedFields: never
         Insert: {
-          id?: string
-          partner_name: string
           cpf: string
+          created_at?: string
+          id?: string
           month: string
           net_amount: number
+          notes?: string
+          partner_name: string
           payment_date: string
           payment_method?: string
           replaces_salary_payment_id?: string | null
-          notes?: string
-          created_at?: string
         }
         Update: {
-          id?: string
-          partner_name?: string
           cpf?: string
+          created_at?: string
+          id?: string
           month?: string
           net_amount?: number
+          notes?: string
+          partner_name?: string
           payment_date?: string
           payment_method?: string
           replaces_salary_payment_id?: string | null
-          notes?: string
-          created_at?: string
         }
-        Relationships: [{
-          foreignKeyName: "partner_payments_replaces_salary_payment_id_fkey"
-          columns: ["replaces_salary_payment_id"]
-          isOneToOne: true
-          referencedRelation: "salary_payments"
-          referencedColumns: ["id"]
-        }]
-      }
-      daily_worker_settlements: {
-        Row: {
-          id: string
-          worker_name: string
-          period_start: string
-          period_end: string
-          work_days: Json
-          labor_amount: number
-          meal_amount: number
-          carry_advance: number
-          payments: Json
-          notes: string
-          source_key: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          worker_name: string
-          period_start: string
-          period_end: string
-          work_days?: Json
-          labor_amount?: number
-          meal_amount?: number
-          carry_advance?: number
-          payments?: Json
-          notes?: string
-          source_key?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          worker_name?: string
-          period_start?: string
-          period_end?: string
-          work_days?: Json
-          labor_amount?: number
-          meal_amount?: number
-          carry_advance?: number
-          payments?: Json
-          notes?: string
-          source_key?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "partner_payments_replaces_salary_payment_id_fkey"
+            columns: ["replaces_salary_payment_id"]
+            isOneToOne: true
+            referencedRelation: "salary_payments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payroll_charges: {
         Row: {
@@ -1276,6 +1285,7 @@ export type Database = {
           payment_date: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           due_date?: string | null
@@ -1323,6 +1333,7 @@ export type Database = {
           price: number
           supplier_name: string
         }
+        ComputedFields: never
         Insert: {
           comparison_id?: string | null
           created_at?: string
@@ -1364,6 +1375,7 @@ export type Database = {
           supplier_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bid_item_id: string
           created_at?: string
@@ -1410,6 +1422,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1444,6 +1457,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -1509,6 +1523,7 @@ export type Database = {
           unit_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -1596,6 +1611,7 @@ export type Database = {
           start_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           city?: string
@@ -1638,6 +1654,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -1687,6 +1704,7 @@ export type Database = {
           unit_price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city?: string
           created_at?: string
@@ -1742,6 +1760,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1764,6 +1783,7 @@ export type Database = {
           payment_date: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id: string
@@ -1807,6 +1827,7 @@ export type Database = {
           payment_date: string
           payment_method: string
         }
+        ComputedFields: never
         Insert: {
           advance_discount?: number
           created_at?: string
@@ -1845,72 +1866,6 @@ export type Database = {
           },
         ]
       }
-      thirteenth_salary_payments: {
-        Row: {
-          id: string
-          employee_id: string | null
-          recipient_kind: string
-          recipient_name: string | null
-          payer_cnpj: string
-          expense_cnpj: string
-          reference_year: number
-          installment: number
-          net_amount: number
-          payment_date: string
-          payment_method: string
-          pix_id: string | null
-          bank_document: string | null
-          receipt_filename: string | null
-          notes: string
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          employee_id?: string | null
-          recipient_kind?: string
-          recipient_name?: string | null
-          payer_cnpj?: string
-          expense_cnpj?: string
-          reference_year: number
-          installment: number
-          net_amount: number
-          payment_date: string
-          payment_method?: string
-          pix_id?: string | null
-          bank_document?: string | null
-          receipt_filename?: string | null
-          notes?: string
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          employee_id?: string | null
-          recipient_kind?: string
-          recipient_name?: string | null
-          payer_cnpj?: string
-          expense_cnpj?: string
-          reference_year?: number
-          installment?: number
-          net_amount?: number
-          payment_date?: string
-          payment_method?: string
-          pix_id?: string | null
-          bank_document?: string | null
-          receipt_filename?: string | null
-          notes?: string
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [{
-          foreignKeyName: "thirteenth_salary_payments_employee_id_fkey"
-          columns: ["employee_id"]
-          isOneToOne: false
-          referencedRelation: "employees"
-          referencedColumns: ["id"]
-        }]
-      }
       suppliers: {
         Row: {
           address: string
@@ -1923,6 +1878,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           cnpj?: string
@@ -1955,6 +1911,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1982,6 +1939,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id: string
@@ -2012,6 +1970,75 @@ export type Database = {
           },
         ]
       }
+      thirteenth_salary_payments: {
+        Row: {
+          bank_document: string | null
+          created_at: string
+          employee_id: string | null
+          expense_cnpj: string
+          id: string
+          installment: number
+          net_amount: number
+          notes: string
+          payer_cnpj: string
+          payment_date: string
+          payment_method: string
+          pix_id: string | null
+          receipt_filename: string | null
+          recipient_kind: string
+          recipient_name: string | null
+          reference_year: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bank_document?: string | null
+          created_at?: string
+          employee_id?: string | null
+          expense_cnpj?: string
+          id?: string
+          installment: number
+          net_amount: number
+          notes?: string
+          payer_cnpj?: string
+          payment_date: string
+          payment_method?: string
+          pix_id?: string | null
+          receipt_filename?: string | null
+          recipient_kind?: string
+          recipient_name?: string | null
+          reference_year: number
+          updated_at?: string
+        }
+        Update: {
+          bank_document?: string | null
+          created_at?: string
+          employee_id?: string | null
+          expense_cnpj?: string
+          id?: string
+          installment?: number
+          net_amount?: number
+          notes?: string
+          payer_cnpj?: string
+          payment_date?: string
+          payment_method?: string
+          pix_id?: string | null
+          receipt_filename?: string | null
+          recipient_kind?: string
+          recipient_name?: string | null
+          reference_year?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "thirteenth_salary_payments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trainings: {
         Row: {
           created_at: string
@@ -2023,6 +2050,7 @@ export type Database = {
           training_type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           employee_id: string
@@ -2059,6 +2087,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -2086,6 +2115,7 @@ export type Database = {
           updated_at: string
           vacation_value: number
         }
+        ComputedFields: never
         Insert: {
           bonus_value?: number
           created_at?: string
@@ -2134,6 +2164,7 @@ export type Database = {
           project_id: string
           worked: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -2183,6 +2214,7 @@ export type Database = {
           project_id: string | null
           worked: boolean
         }
+        ComputedFields: never
         Insert: {
           absence_notes?: string
           absence_reason?: string
@@ -2235,7 +2267,10 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -2283,12 +2318,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2312,11 +2347,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2337,11 +2372,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2362,11 +2397,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -2379,11 +2414,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
