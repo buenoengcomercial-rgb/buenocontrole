@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import type { CompanyCharge, Vacation, EmployeeDocument, EPIDelivery, ASO, Training } from '@/types/safety';
 import { toast } from 'sonner';
 import { notesForLegacyStorage, readImportedNotes } from '@/lib/tax-import';
@@ -100,8 +101,11 @@ export function SafetyProvider({ children }: { children: React.ReactNode }) {
       document_number: c.documentNumber, document_url: c.documentUrl, document_hash: c.documentHash,
       verification_status: c.verificationStatus,
     };
+    // The readiness check gates extended columns; retain them at runtime while
+    // checking the base fields against the generated legacy schema.
+    const compatiblePayload: TablesInsert<'company_charges'> = payload;
     const { data, error } = chargeSchemaReady
-      ? await supabase.from('company_charges').insert(payload).select().single()
+      ? await supabase.from('company_charges').insert(compatiblePayload).select().single()
       : await supabase.from('company_charges').insert({
           charge_type: c.chargeType, month: c.month, value: c.value,
           due_date: c.dueDate || null, paid: c.paid, payment_date: c.paymentDate || null,
@@ -118,8 +122,9 @@ export function SafetyProvider({ children }: { children: React.ReactNode }) {
       document_number: c.documentNumber, document_url: c.documentUrl, document_hash: c.documentHash,
       verification_status: c.verificationStatus,
     };
+    const compatiblePayload: TablesUpdate<'company_charges'> = payload;
     const { error } = chargeSchemaReady
-      ? await supabase.from('company_charges').update(payload).eq('id', c.id)
+      ? await supabase.from('company_charges').update(compatiblePayload).eq('id', c.id)
       : await supabase.from('company_charges').update({
           charge_type: c.chargeType, month: c.month, value: c.value,
           due_date: c.dueDate || null, paid: c.paid, payment_date: c.paymentDate || null,
