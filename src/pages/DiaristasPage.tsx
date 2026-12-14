@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 import { formatCurrency, formatDate } from '@/lib/format';
+import DailyWorkerBatchImport from '@/components/DailyWorkerBatchImport';
 import { ensureDailyWorkerWeek20261123 } from '@/lib/dailyWorkerWeek20261123';
 import { ensureDailyWorkerWeek20261130 } from '@/lib/dailyWorkerWeek20261130';
 import { Button } from '@/components/ui/button';
@@ -119,7 +120,7 @@ export default function DiaristasPage() {
   const patchPayment = (index: number, patch: Partial<Payment>) => setDraft(current => current && ({ ...current, payments: current.payments.map((payment, i) => i === index ? { ...payment, ...patch } : payment) }));
 
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Diárias</h2><Button onClick={() => setDraft(emptyDraft())}><Plus className="w-4 h-4 mr-2" />Nova apuração</Button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Diárias</h2><div className="flex flex-wrap gap-2"><DailyWorkerBatchImport onImported={reload} /><Button onClick={() => setDraft(emptyDraft())}><Plus className="w-4 h-4 mr-2" />Nova apuração</Button></div></div>
     <div className="flex flex-wrap gap-3"><Input type="month" aria-label="Filtrar por mês" className="w-48" value={month} onChange={event => setMonth(event.target.value)} /><Input aria-label="Buscar diarista" placeholder="Buscar diarista" className="w-60" value={search} onChange={event => setSearch(event.target.value)} /></div>
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y py-4 text-sm"><div><span className="text-muted-foreground">Total a conciliar</span><strong className="block text-lg">{formatCurrency(due / 100)}</strong></div><div><span className="text-muted-foreground">Pagamentos informados</span><strong className="block text-lg">{formatCurrency(paid / 100)}</strong></div><div><span className="text-muted-foreground">Diferença</span><strong className="block text-lg">{formatCurrency((due - paid) / 100)}</strong></div></div>
     {loading ? <p className="text-muted-foreground">Carregando...</p> : workers.length === 0 ? <p className="text-muted-foreground">Nenhuma apuração encontrada.</p> : <div className="border rounded-md divide-y bg-background">{workers.map(worker => <div key={worker.key}>
