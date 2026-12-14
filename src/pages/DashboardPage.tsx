@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { dailyWorkerPaymentsByMonth, type DailyWorkerPayrollRow } from '@/lib/dashboard-diaristas';
 import { useAppData } from '@/context/AppContext';
 import { useEmployeeData } from '@/context/EmployeeContext';
 import { useSafetyData } from '@/context/SafetyContext';
@@ -17,14 +20,38 @@ type PayrollTrendDetail = {
   description?: string;
 };
 
-type PayrollTrendCategoryKey = 'salarios' | 'inss' | 'fgts' | 'ferias' | 'rescisoes';
+type PayrollTrendCategoryKey = 'salarios' | 'diaristas' | 'inss' | 'fgts' | 'ferias' | 'rescisoes';
+const dailyWorkerColor = '#a21caf';
 
 export default function DashboardPage() {
+  const { isAdmin } = useAuth();
+  const [dailyWorkerRows, setDailyWorkerRows] = useState<DailyWorkerPayrollRow[]>([]);
+  const [dailyWorkersUnavailable, setDailyWorkersUnavailable] = useState(false);
   const { purchases } = useAppData();
   const { employees, workDays, payments, terminations } = useEmployeeData();
   const { charges, chargeSchemaReady, vacations, asos, trainings } = useSafetyData();
   const { projects, allocations, outsourcedServices, projectDocuments, dasExpenses } = useProjectData();
   const [hoveredPayrollCategory, setHoveredPayrollCategory] = useState<PayrollTrendCategoryKey | null>(null);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    async function loadDailyWorkers() {
+      const rows: DailyWorkerPayrollRow[] = [];
+      for (let offset = 0; !cancelled; offset += 500) {
+        const { data, error } = await supabase.from('daily_worker_settlements')
+          .select('worker_name,period_end,payments').order('id').range(offset, offset + 499);
+        if (cancelled) return;
+        if (error) { setDailyWorkersUnavailable(true); return; }
+        rows.push(...data);
+        if (data.length < 500) break;
+      }
+      if (!cancelled) { setDailyWorkerRows(rows); setDailyWorkersUnavailable(false); }
+    }
+    void loadDailyWorkers().catch(() => { if (!cancelled) setDailyWorkersUnavailable(true); });
+    return () => { cancelled = true; };
+  }, [isAdmin]);
+  const dailyWorkerMonths = useMemo(() => dailyWorkerPaymentsByMonth(isAdmin ? dailyWorkerRows : []), [isAdmin, dailyWorkerRows]);
 
   const now = new Date();
   const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -37,7 +64,7 @@ export default function DashboardPage() {
   const taxMonth = useMemo(() => taxes.filter(charge => charge.month === previousTaxMonth), [taxes, previousTaxMonth]);
   const showLegacyDAS = previousTaxMonth < '2026-09';
 
-  // Folha de pagamento = aba Salários + férias + rescisões.
+  // A série de diaristas usa os pagamentos efetivos das apurações.
   // Adiantamento e vale alimentação já entram no fechamento de salários.
   const totalSalariesPaid = useMemo(() => payments.filter(p => p.month === currentMonth).reduce((s, p) => s + getSalaryPaymentTotal(p), 0), [payments, currentMonth]);
   const totalVacationsPaid = useMemo(() => {
@@ -45,7 +72,8 @@ export default function DashboardPage() {
   }, [vacations, currentMonth]);
   const totalMealVoucher = useMemo(() => workDays.filter(w => w.date.startsWith(currentMonth)).reduce((s, w) => s + w.mealVoucherValue, 0), [workDays, currentMonth]);
   const totalTerminations = useMemo(() => terminations.filter(t => t.paymentDate && t.paymentDate.startsWith(currentMonth)).reduce((s, t) => s + t.value, 0), [terminations, currentMonth]);
-  const totalPayroll = useMemo(() => totalSalariesPaid + totalVacationsPaid + totalTerminations, [totalSalariesPaid, totalVacationsPaid, totalTerminations]);
+  const totalDailyWorkers = (dailyWorkerMonths.get(currentMonth) ?? []).reduce((sum, item) => sum + item.value, 0);
+  const totalPayroll = totalSalariesPaid + totalVacationsPaid + totalTerminations + totalDailyWorkers;
 
   const totalDASMonth = useMemo(() => dasExpenses.filter(d => d.month === previousTaxMonth && !d.paid).reduce((s, d) => s + d.value, 0), [dasExpenses, previousTaxMonth]);
 
@@ -108,7 +136,8 @@ export default function DashboardPage() {
 
     return Array.from({ length: 12 }, (_, index) => {
       const date = new Date(today.getFullYear(), today.getMonth() - (11 - index), 1);
-      const month = date.toISOString().slice(0, 7);
+      const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const dailyWorkerDetails = dailyWorkerMonths.get(month) ?? [];
 
       const salaryPayments = payments.filter(p => p.month === month);
       const inssCharges = taxes.filter(c => c.month === month && c.chargeType === 'INSS');
@@ -143,6 +172,7 @@ export default function DashboardPage() {
       }));
 
       const salarios = salaryDetails.reduce((sum, item) => sum + item.value, 0);
+      const diaristas = dailyWorkerDetails.reduce((sum, item) => sum + item.value, 0);
       const inss = inssDetails.reduce((sum, item) => sum + item.value, 0);
       const fgts = fgtsDetails.reduce((sum, item) => sum + item.value, 0);
       const ferias = vacationDetails.reduce((sum, item) => sum + item.value, 0);
@@ -152,13 +182,15 @@ export default function DashboardPage() {
         month,
         label: monthFormatter.format(date).replace('.', ''),
         salarios,
+        diaristas,
         inss,
         fgts,
         ferias,
         rescisoes,
-        total: salarios + inss + fgts + ferias + rescisoes,
+        total: salarios + diaristas + inss + fgts + ferias + rescisoes,
         details: {
           salarios: salaryDetails,
+          diaristas: dailyWorkerDetails,
           inss: inssDetails,
           fgts: fgtsDetails,
           ferias: vacationDetails,
@@ -166,7 +198,7 @@ export default function DashboardPage() {
         },
       };
     });
-  }, [payments, taxes, vacations, terminations, employees]);
+  }, [payments, taxes, vacations, terminations, employees, dailyWorkerMonths]);
 
   const payrollTrendTotal = useMemo(
     () => payrollTrendData.reduce((sum, month) => sum + month.total, 0),
@@ -181,7 +213,7 @@ export default function DashboardPage() {
   const payrollTrendAverage = payrollTrendMonthsWithData > 0 ? payrollTrendTotal / payrollTrendMonthsWithData : 0;
 
   const kpis = [
-    { label: 'Folha de Pagamento', value: formatCurrency(totalPayroll), icon: DollarSign, accent: true, subtitle: `Sal: ${formatCurrency(totalSalariesPaid)} | Férias: ${formatCurrency(totalVacationsPaid)}${totalTerminations > 0 ? ` | Resc: ${formatCurrency(totalTerminations)}` : ''}` },
+    { label: 'Folha de Pagamento', value: formatCurrency(totalPayroll), icon: DollarSign, accent: true, subtitle: `Sal: ${formatCurrency(totalSalariesPaid)} | Férias: ${formatCurrency(totalVacationsPaid)}${totalTerminations > 0 ? ` | Resc: ${formatCurrency(totalTerminations)}` : ''}${isAdmin && !dailyWorkersUnavailable ? ` | Diaristas: ${formatCurrency(totalDailyWorkers)}` : ''}` },
     { label: 'Impostos em aberto', value: formatCurrency(openTaxes.openValue), icon: Shield, subtitle: `${openTaxes.openCount} guia(s) · todas as competências` },
     { label: 'Vale Alimentação', value: formatCurrency(totalMealVoucher), icon: HardHat },
     showLegacyDAS
@@ -277,7 +309,8 @@ export default function DashboardPage() {
         <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2>Folha de Pagamentos - Últimos 12 Meses</h2>
-            <p className="text-sm text-muted-foreground mt-1">Salários, encargos trabalhistas (INSS e FGTS), férias e rescisões por mês. PIS, COFINS, IRPJ, CSLL e ISSQN ficam no quadro de impostos acima.</p>
+            <p className="text-sm text-muted-foreground mt-1">Salários{isAdmin ? ', pagamentos de diaristas' : ''}, encargos trabalhistas (INSS e FGTS), férias e rescisões por mês. PIS, COFINS, IRPJ, CSLL e ISSQN ficam no quadro de impostos acima.</p>
+            {isAdmin && dailyWorkersUnavailable && <p role="status" className="text-sm text-amber-700 mt-1">Pagamentos de diaristas indisponíveis. Os totais não incluem essa categoria.</p>}
           </div>
           <div className="text-left sm:text-right">
             <p className="text-xs text-muted-foreground">Total no período</p>
@@ -292,6 +325,7 @@ export default function DashboardPage() {
 
         <div className="flex flex-wrap gap-3 mb-4 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[hsl(221_83%_53%)]" />Salários</span>
+          {isAdmin && <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: dailyWorkerColor }} />Diaristas</span>}
           <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[hsl(162_72%_36%)]" />INSS</span>
           <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[hsl(142_76%_36%)]" />FGTS</span>
           <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[hsl(38_92%_50%)]" />Férias</span>
@@ -304,9 +338,10 @@ export default function DashboardPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 6% 90%)" />
               <XAxis dataKey="label" tick={{ fontSize: 11 }} stroke="hsl(240 4% 46%)" />
               <YAxis tick={{ fontSize: 11 }} stroke="hsl(240 4% 46%)" tickFormatter={value => `R$${(Number(value) / 1000).toFixed(0)}k`} />
-              <Tooltip content={<PayrollTrendTooltip expandedCategory={hoveredPayrollCategory} />} />
+              <Tooltip content={<PayrollTrendTooltip expandedCategory={hoveredPayrollCategory} showDailyWorkers={isAdmin && !dailyWorkersUnavailable} />} />
               <Legend />
               <Bar dataKey="salarios" name="Salários" fill="hsl(221 83% 53%)" stackId="folha" radius={[0, 0, 0, 0]} onMouseEnter={() => setHoveredPayrollCategory('salarios')} onMouseLeave={() => setHoveredPayrollCategory(null)} />
+              {isAdmin && <Bar dataKey="diaristas" name="Diaristas" fill={dailyWorkerColor} stackId="folha" onMouseEnter={() => setHoveredPayrollCategory('diaristas')} onMouseLeave={() => setHoveredPayrollCategory(null)} />}
               <Bar dataKey="inss" name="INSS" fill="hsl(162 72% 36%)" stackId="folha" onMouseEnter={() => setHoveredPayrollCategory('inss')} onMouseLeave={() => setHoveredPayrollCategory(null)} />
               <Bar dataKey="fgts" name="FGTS" fill="hsl(142 76% 36%)" stackId="folha" onMouseEnter={() => setHoveredPayrollCategory('fgts')} onMouseLeave={() => setHoveredPayrollCategory(null)} />
               <Bar dataKey="ferias" name="Férias" fill="hsl(38 92% 50%)" stackId="folha" onMouseEnter={() => setHoveredPayrollCategory('ferias')} onMouseLeave={() => setHoveredPayrollCategory(null)} />
@@ -386,12 +421,13 @@ export default function DashboardPage() {
   );
 }
 
-function PayrollTrendTooltip({ active, payload, expandedCategory }: { active?: boolean; payload?: any[]; expandedCategory: PayrollTrendCategoryKey | null }) {
+function PayrollTrendTooltip({ active, payload, expandedCategory, showDailyWorkers }: { active?: boolean; payload?: any[]; expandedCategory: PayrollTrendCategoryKey | null; showDailyWorkers: boolean }) {
   if (!active || !payload?.length) return null;
 
   const data = payload[0]?.payload || {};
   const rows: Array<{ key: PayrollTrendCategoryKey; label: string; color: string }> = [
     { key: 'salarios', label: 'Pagamento de salário', color: 'hsl(221 83% 53%)' },
+    ...(showDailyWorkers ? [{ key: 'diaristas' as const, label: 'Diaristas', color: dailyWorkerColor }] : []),
     { key: 'inss', label: 'Imposto INSS', color: 'hsl(162 72% 36%)' },
     { key: 'fgts', label: 'Imposto FGTS', color: 'hsl(142 76% 36%)' },
     { key: 'ferias', label: 'Férias', color: 'hsl(38 92% 50%)' },
